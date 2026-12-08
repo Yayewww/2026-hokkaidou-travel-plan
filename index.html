@@ -379,21 +379,32 @@
 
   /* cost section */
   .cost-kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px;}
-  @media (max-width:600px){ .cost-kpis{grid-template-columns:1fr 1fr;} .cost-kpis .kpi.main{grid-column:1 / -1;} }
+  @media (max-width:600px){ .cost-kpis{grid-template-columns:1fr 1fr;} .cost-kpis .kpi.main{grid-column:1 / -1;} .cost-kpis .kpi:not(.main) .k-value{font-size:clamp(19px, 6vw, 24px);} }
   .kpi{background:#fffdf8; border:1px solid #e7ddc3; border-radius:12px; padding:14px 16px;}
   .kpi .k-label{font-size:12px; font-weight:700; color:#8a8171; letter-spacing:.04em;}
   .kpi .k-value{font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:24px; line-height:1.3; color:var(--indigo-deep); margin-top:4px;}
   .kpi .k-note{font-size:11.5px; color:#a49b86; margin-top:2px;}
-  .kpi .k-value.multi{font-size:18px;}
   .kpi.main{background:var(--indigo-deep); border-color:var(--indigo-deep);}
   .kpi.main .k-label{color:var(--gold);}
   .kpi.main .k-value{color:#fff;}
   .kpi.main .k-note{color:#c6cfdb;}
   .cost-table th.num, .cost-table td.num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
-  .cost-table .amt.pending{color:#a49b86; font-weight:400;}
-  .cost-table td.num small.per{display:block; font-size:11.5px; font-weight:400; color:#8a8171; margin-top:2px;}
-  .cost-table td.num small.per:empty{display:none;}
-  .cost-table .est-tag{display:inline-block; font-size:10.5px; font-weight:700; line-height:1.5; color:var(--vermillion); border:1px solid currentColor; border-radius:4px; padding:0 5px; margin-right:6px; vertical-align:1px;}
+  .cost-table td.num small{display:block; font-size:11.5px; font-weight:400; color:#8a8171; margin-top:2px;}
+  .spend{padding-top:6px; margin-bottom:16px; font-size:13px;}
+  .spend .sp-head{display:flex; justify-content:space-between; padding:7px 33px 7px 9px; background:var(--paper-deep); color:var(--indigo-deep); font-weight:700; font-size:11.5px; letter-spacing:.03em;}
+  .spend .sp-row{display:flex; align-items:center; gap:8px; padding:11px 9px; border-top:1px solid #ece3cf;}
+  .spend div.sp-row{padding-right:33px;}
+  .spend summary{list-style:none; cursor:pointer;}
+  .spend summary::-webkit-details-marker{display:none;}
+  .spend .sp-name{flex:1; min-width:0; font-weight:700; color:var(--indigo-deep);}
+  .spend .sp-name small{margin-left:8px; font-weight:400; font-size:12px; color:#8a8171; white-space:nowrap;}
+  .spend .sp-row .num{white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .spend .sp-row.total .num{font-weight:700; color:var(--indigo-deep);}
+  .spend .chev{width:16px; height:16px;}
+  .spend details[open] .chev{transform:rotate(90deg);}
+  .spend .food-table{margin:0 0 10px;}
+  .spend .food-table td:first-child{padding-left:20px;}
+  .spend .food-table td.num{padding-right:33px;}
   .nb{white-space:nowrap;}
   .food-table td.nw, .food-table th.nw{white-space:nowrap;}
   .food-table td.sname{font-weight:700; color:var(--indigo-deep);}
@@ -1210,34 +1221,122 @@
     <div class="section-title" id="sec-cost"><h2>花費</h2><div class="rule"></div></div>
 
     <div class="cost-kpis">
-      <div class="kpi main"><div class="k-label">目前合計</div><div class="k-value" id="kpi-total">待補</div><div class="k-note" id="kpi-note">金額補上後自動計算</div></div>
-      <div class="kpi"><div class="k-label">每人平均（7 人）</div><div class="k-value" id="kpi-per">待補</div></div>
-      <div class="kpi"><div class="k-label">付款狀態</div><div class="k-value" id="kpi-est">全部已付</div><div class="k-note" id="kpi-est-note"></div></div>
+      <div class="kpi main"><div class="k-label">我的總花費</div><div class="k-value" id="kpi-total"></div><div class="k-note">最終紀錄，團體分攤＋個人花費</div></div>
+      <div class="kpi"><div class="k-label">團體分攤</div><div class="k-value" id="kpi-shared"></div><div class="k-note">共同花費裡我的那一份</div></div>
+      <div class="kpi"><div class="k-label">個人花費</div><div class="k-value" id="kpi-personal"></div><div class="k-note">已扣掉退稅</div></div>
     </div>
 
-    <div class="tips" style="padding-top:16px;">
+    <div class="tips">
+      <h3>團體分攤</h3>
       <div class="food-table-wrap">
-      <table class="food-table cost-table" id="cost-table">
-        <tr><th>項目</th><th class="num">金額</th></tr>
-        <tr data-amount="174678" data-cur="TWD"><td class="sname">✈ 機票<small>華航 CI130／CI131 來回・7 人</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="12740" data-cur="TWD"><td class="sname">🏨 住宿 1<small>E-us Naebo Station 402・2 晚</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="71943" data-cur="TWD" data-pax="4"><td class="sname">♨ 住宿 2・4 人房<small>湖の栖・2 晚・含早晚餐・4 人平分</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="48622" data-cur="TWD" data-pax="3"><td class="sname">♨ 住宿 2・3 人房<small>湖の栖・2 晚・含早晚餐・3 人平分</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="40740" data-cur="TWD"><td class="sname">🏔 住宿 3<small>Milky House・3 晚</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="20055" data-cur="TWD"><td class="sname">🏨 住宿 4<small>Zabo Hills 203・2 晚</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="46921" data-cur="TWD"><td class="sname">🚗 租車<small>每人 NT$6,703 × 7 人</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="40320" data-cur="TWD"><td class="sname">⛷ 滑雪教練<small>每人 NT$5,760 × 7 人</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="45500" data-cur="TWD" data-est><td class="sname">🎿 滑雪用具<small>每人 NT$6,500 起 × 7 人</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="7700" data-cur="TWD" data-est><td class="sname">📶 eSIM／網卡<small>每人 NT$1,100 起 × 7 人</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr data-amount="4550" data-cur="TWD" data-est><td class="sname">🛡 海外旅遊保險<small>每人 NT$650 起 × 7 人</small></td><td class="num"><span class="amt pending">待補</span><small class="per"></small></td></tr>
-        <tr class="price-total"><td class="fname">合計</td><td class="num"><span id="cost-sum">待補</span><small class="per" id="cost-sum-per"></small></td></tr>
+      <table class="food-table cost-table" id="cost-shared">
+        <tr><th>項目</th><th class="num">每人分攤</th></tr>
+        <tr data-amount="174678" data-pax="7"><td class="sname">✈ 機票<small>華航 CI130／CI131 來回</small></td><td class="num"></td></tr>
+        <tr data-amount="12740" data-pax="7"><td class="sname">🏨 住宿 1<small>E-us Naebo Station 402・<span class="nb">2 晚</span></small></td><td class="num"></td></tr>
+        <tr data-amount="48622" data-pax="3"><td class="sname">♨ 住宿 2・3 人房<small>湖の栖・2 晚・<span class="nb">含早晚餐</span></small></td><td class="num"></td></tr>
+        <tr data-amount="40740" data-pax="7"><td class="sname">🏔 住宿 3<small>Milky House・3 晚</small></td><td class="num"></td></tr>
+        <tr data-amount="20055" data-pax="7"><td class="sname">🏨 住宿 4<small>Zabo Hills 203・<span class="nb">2 晚</span></small></td><td class="num"></td></tr>
+        <tr data-amount="46921" data-pax="7"><td class="sname">🚗 租車</td><td class="num"></td></tr>
+        <tr data-amount="40320" data-pax="7"><td class="sname">⛷ 滑雪教練</td><td class="num"></td></tr>
+        <tr data-amount="2452" data-pax="7"><td class="sname">🛣 ETC 過路費</td><td class="num"></td></tr>
+        <tr data-amount="1869" data-pax="7"><td class="sname">🅿️ 停車費</td><td class="num"></td></tr>
+        <tr data-amount="3700" data-pax="7"><td class="sname">⛽ 開車油錢</td><td class="num"></td></tr>
+        <tr data-amount="5400" data-pax="3"><td class="sname">🚐 機場接送</td><td class="num"></td></tr>
+        <tr data-amount="2258" data-pax="4"><td class="sname">🎤 卡拉OK</td><td class="num"></td></tr>
+        <tr data-amount="1725" data-pax="7"><td class="sname">🏛 博物館門票</td><td class="num"></td></tr>
+        <tr data-amount="1274" data-pax="7"><td class="sname">♨ 住宿泡湯稅</td><td class="num"></td></tr>
+        <tr data-amount="3543" data-pax="7"><td class="sname">🍽 滑雪晚餐</td><td class="num"></td></tr>
+        <tr data-amount="2588" data-pax="7"><td class="sname">🚤 運河船費</td><td class="num"></td></tr>
+        <tr class="price-total"><td class="fname">合計（1 人）</td><td class="num" id="sum-shared"></td></tr>
       </table>
       </div>
       <ul>
-        <li>每人金額：湖の栖按各房人數平分，其他項目 7 人平分；合計下面的每人金額是 7 人平均</li>
-        <li>E-us、Milky House 兩間合計 NT$53,480，每人 NT$7,640</li>
+        <li>湖の栖按房間分攤，這裡算的是 3 人房。另一間 4 人房 NT$71,943 由同房 4 人平分，每人 NT$17,986</li>
       </ul>
     </div>
+
+    <div class="tips">
+      <h3>個人花費</h3>
+      <div class="spend" id="cost-personal">
+        <div class="sp-head"><span>類別（點開看明細）</span><span>金額</span></div>
+        <details>
+          <summary class="sp-row"><span class="sp-name">🛍 購物・藥妝・伴手禮<small></small></span><span class="num"></span><svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <table class="food-table cost-table">
+            <tr data-amount="1214"><td>MEGADON・禮物</td><td class="num"></td></tr>
+            <tr data-amount="194"><td>洞爺湖・紀念品<span class="nb">（薯泥禮物）</span></td><td class="num"></td></tr>
+            <tr data-amount="1597"><td>馬油</td><td class="num"></td></tr>
+            <tr data-amount="569"><td>洞爺湖・紀念品<span class="nb">（飯店）</span></td><td class="num"></td></tr>
+            <tr data-amount="853"><td>滑雪・藥妝／零食</td><td class="num"></td></tr>
+            <tr data-amount="3137"><td>札幌・藥妝禮物</td><td class="num"></td></tr>
+            <tr data-amount="7129"><td>MEGADON・用品</td><td class="num"></td></tr>
+            <tr data-amount="340"><td>安麗美特</td><td class="num"></td></tr>
+            <tr data-amount="348"><td>羅盤・二手周邊</td><td class="num"></td></tr>
+            <tr data-amount="907"><td>BOOKOFF・二手周邊</td><td class="num"></td></tr>
+            <tr data-amount="608"><td>SORADON・藥</td><td class="num"></td></tr>
+            <tr data-amount="1926"><td>機場土產</td><td class="num"></td></tr>
+          </table>
+        </details>
+        <details>
+          <summary class="sp-row"><span class="sp-name">🎒 行前準備<small></small></span><span class="num"></span><svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <table class="food-table cost-table">
+            <tr data-amount="6500"><td>滑雪用具</td><td class="num"></td></tr>
+            <tr data-amount="646"><td>旅遊保險（10 天）</td><td class="num"></td></tr>
+            <tr data-amount="1074"><td>eSIM</td><td class="num"></td></tr>
+          </table>
+        </details>
+        <div class="sp-row" data-amount="7000"><span class="sp-name">💴 個人現金花費</span><span class="num"></span></div>
+        <details>
+          <summary class="sp-row"><span class="sp-name">🍜 餐飲<small></small></span><span class="num"></span><svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <table class="food-table cost-table">
+            <tr data-amount="335"><td>桃機摩斯</td><td class="num"></td></tr>
+            <tr data-amount="8085" data-pax="6"><td>螃蟹王</td><td class="num"></td></tr>
+            <tr data-amount="522"><td>滑雪 D1・午餐</td><td class="num"></td></tr>
+            <tr data-amount="192"><td>滑雪 D2・午餐</td><td class="num"></td></tr>
+            <tr data-amount="570"><td>湯咖哩</td><td class="num"></td></tr>
+            <tr data-amount="401"><td>札幌・海老仙人・拉麵</td><td class="num"></td></tr>
+            <tr data-amount="237"><td>札幌・美人魚咖啡廳</td><td class="num"></td></tr>
+            <tr data-amount="550"><td>機場海鮮丼</td><td class="num"></td></tr>
+            <tr data-amount="1561" data-pax="2"><td>滑雪・燒肉</td><td class="num"></td></tr>
+          </table>
+        </details>
+        <details>
+          <summary class="sp-row"><span class="sp-name">🎿 滑雪・景點<small></small></span><span class="num"></span><svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <table class="food-table cost-table">
+            <tr data-amount="415"><td>有珠山纜車</td><td class="num"></td></tr>
+            <tr data-amount="2135"><td>滑雪租借</td><td class="num"></td></tr>
+            <tr data-amount="2196" data-pax="4"><td>滑雪纜車</td><td class="num"></td></tr>
+            <tr data-amount="550"><td>滑雪纜車</td><td class="num"></td></tr>
+          </table>
+        </details>
+        <details>
+          <summary class="sp-row"><span class="sp-name">🏪 超商・零食・飲料<small></small></span><span class="num"></span><svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <table class="food-table cost-table">
+            <tr data-amount="57"><td>LAWSON</td><td class="num"></td></tr>
+            <tr data-amount="45"><td>SEVEN</td><td class="num"></td></tr>
+            <tr data-amount="43"><td>FAMI</td><td class="num"></td></tr>
+            <tr data-amount="249"><td>LAWSON</td><td class="num"></td></tr>
+            <tr data-amount="540"><td>SEVEN</td><td class="num"></td></tr>
+            <tr data-amount="42"><td>SEICOMART</td><td class="num"></td></tr>
+            <tr data-amount="271"><td>SEICOMART</td><td class="num"></td></tr>
+            <tr data-amount="134"><td>LAWSON</td><td class="num"></td></tr>
+            <tr data-amount="100"><td>A-Mart 零食</td><td class="num"></td></tr>
+            <tr data-amount="127"><td>A-Mart 零食</td><td class="num"></td></tr>
+            <tr data-amount="104"><td>SEVEN</td><td class="num"></td></tr>
+            <tr data-amount="42"><td>滑雪・販賣機</td><td class="num"></td></tr>
+            <tr data-amount="48"><td>滑雪・販賣機</td><td class="num"></td></tr>
+            <tr data-amount="266"><td>SEVEN</td><td class="num"></td></tr>
+            <tr data-amount="56"><td>FAMI</td><td class="num"></td></tr>
+            <tr data-amount="45"><td>SEVEN</td><td class="num"></td></tr>
+            <tr data-amount="103"><td>LAWSON</td><td class="num"></td></tr>
+            <tr data-amount="116"><td>FAMI</td><td class="num"></td></tr>
+            <tr data-amount="41"><td>機場・水</td><td class="num"></td></tr>
+          </table>
+        </details>
+        <div class="sp-row" data-amount="-1193"><span class="sp-name">🧾 退稅</span><span class="num"></span></div>
+        <div class="sp-row total"><span class="sp-name">合計</span><span class="num" id="sum-personal"></span></div>
+      </div>
+    </div>
+    <div class="ck-foot">平分的金額四捨五入，逐筆相加可能和合計差 1 元</div>
 
     <div class="section-title" id="sec-links"><h2>實用連結</h2><div class="rule"></div></div>
 
@@ -1291,53 +1390,28 @@
 </nav>
 
 <script>
-/* 花費：#cost-table 每一列填 data-amount（data-cur 用 TWD 或 JPY；data-pax＝平分人數，預設 7；data-est＝暫估、還沒付款），合計、每人金額與付款狀態會自動算 */
+/* 花費（最終紀錄）：#cost-shared、#cost-personal 每一筆填 data-amount（台幣總額），幾個人平分就加 data-pax；每人金額、各類小計、合計和上方三格都會自動算 */
 (function () {
-  var N = 7, SYM = { TWD: 'NT$', JPY: '¥' }, ORDER = ['TWD', 'JPY'];
-  function fmt(cur, v) { return (SYM[cur] || cur + ' ') + Math.round(v).toLocaleString('en-US'); }
-  function curs(o) {
-    return Object.keys(o).sort(function (a, b) { return (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99); });
+  function fmt(v) {
+    v = Math.round(v);
+    return (v < 0 ? '-' : '') + 'NT$' + Math.abs(v).toLocaleString('en-US');
   }
-  function lines(o, div, prefix) {
-    return curs(o).map(function (c, i) {
-      return '<span class="nb">' + (i ? '＋ ' : '') + (prefix || '') + fmt(c, o[c] / div) + '</span>';
-    }).join('<br>');
-  }
-  var rows = document.querySelectorAll('#cost-table tr[data-amount]');
-  var sums = {}, ests = {}, todo = 0, estN = 0;
-  Array.prototype.forEach.call(rows, function (r) {
-    var a = parseFloat((r.getAttribute('data-amount') || '').replace(/,/g, ''));
-    var cur = r.getAttribute('data-cur') || 'TWD';
-    var pax = parseInt(r.getAttribute('data-pax'), 10) || N;
-    if (isNaN(a)) { todo++; return; }
-    sums[cur] = (sums[cur] || 0) + a;
-    var amt = r.querySelector('.amt');
-    amt.textContent = fmt(cur, a);
-    amt.classList.remove('pending');
-    if (r.hasAttribute('data-est')) {
-      estN++;
-      ests[cur] = (ests[cur] || 0) + a;
-      var tag = document.createElement('span');
-      tag.className = 'est-tag';
-      tag.textContent = '暫估';
-      amt.parentNode.insertBefore(tag, amt);
-    }
-    r.querySelector('.per').textContent = '每人 ' + fmt(cur, a / pax);
+  function rows(box) { return Array.prototype.slice.call(box.querySelectorAll('[data-amount]')); }
+  function share(r) { return r.getAttribute('data-amount') / (r.getAttribute('data-pax') || 1); }
+  function total(box) { return rows(box).reduce(function (sum, r) { return sum + share(r); }, 0); }
+  function put(id, v) { document.getElementById(id).textContent = fmt(v); }
+  var shared = document.getElementById('cost-shared'), personal = document.getElementById('cost-personal');
+  rows(shared).concat(rows(personal)).forEach(function (r) {
+    var pax = r.getAttribute('data-pax');
+    r.querySelector('.num').innerHTML = fmt(share(r)) + (pax ? '<small>' + fmt(r.getAttribute('data-amount')) + ' ÷ ' + pax + ' 人</small>' : '');
   });
-  var has = curs(sums).length > 0;
-  if (curs(sums).length > 1) {
-    document.getElementById('kpi-total').classList.add('multi');
-    document.getElementById('kpi-per').classList.add('multi');
-  }
-  document.getElementById('cost-sum').innerHTML = has ? lines(sums, 1) : '待補';
-  document.getElementById('cost-sum-per').innerHTML = has ? lines(sums, N, '每人 ') : '';
-  document.getElementById('kpi-total').innerHTML = has ? lines(sums, 1) : '待補';
-  document.getElementById('kpi-per').innerHTML = has ? lines(sums, N) : '待補';
-  document.getElementById('kpi-est').textContent = estN ? estN + ' 項未付' : '全部已付';
-  document.getElementById('kpi-est-note').innerHTML = estN ? '暫估 ' + lines(ests, 1) : rows.length + ' 項都已付款';
-  var note = !has ? '金額補上後自動計算' : (todo ? '還有 ' + todo + ' 項未計入' : '所有項目都已計入');
-  if (has && estN) note += '（含暫估）';
-  document.getElementById('kpi-note').textContent = note;
+  Array.prototype.forEach.call(personal.querySelectorAll('details'), function (d) {
+    d.querySelector('summary .num').textContent = fmt(total(d));
+    d.querySelector('summary small').textContent = rows(d).length + ' 筆';
+  });
+  put('sum-shared', total(shared)); put('kpi-shared', total(shared));
+  put('sum-personal', total(personal)); put('kpi-personal', total(personal));
+  put('kpi-total', total(shared) + total(personal));
 })();
 
 /* 出發前檢查清單：勾選狀態存在這台裝置的 localStorage（不會同步給別人）；新增項目時給一個新的 data-key 就好 */
